@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>こっかいミエル｜国会で、きみに関係ある話をのぞいてみよう</title>
+<style>
+  /* ===== 色と大きさの決まり（ここを変えると全体が変わる） ===== */
+  :root {
+    --bg: #FFF8EE;        /* 背景：あたたかい白 */
+    --surface: #FFFFFF;   /* カードの色 */
+    --ink: #1F2A44;       /* 文字の色 */
+    --ink-2: #56607A;     /* うすい文字 */
+    --line: #EADFCF;      /* 線 */
+    --accent: #2F6FEB;    /* グラフ・ボタンの色 */
+    --accent-soft: #E7EFFE;
+    --mark: #FFE58A;      /* キーワードのマーカー */
+    --q: #EAF3FF;         /* 質問した人の吹き出し */
+    --a: #FFF0DA;         /* 答えた人の吹き出し */
+    --kids: #E86A3A;      /* 小学生から */
+    --teens: #178F82;     /* 中高生 */
+    --young: #6A5AE0;     /* 20代 */
+    --radius: 18px;
+    --fs: 17px;           /* 基本の文字サイズ（「文字を大きく」で変わる） */
+  }
+  body.big { --fs: 20px; }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
+    font-size: var(--fs); line-height: 1.75;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 18px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  a { color: var(--accent); }
+  h2 { font-size: 1.35em; margin: 0 0 .6em; line-height: 1.4; }
+  h3 { font-size: 1.1em; margin: 0 0 .5em; }
+  .muted { color: var(--ink-2); font-size: .88em; }
+
+  /* ===== ヘッダー ===== */
+  header { padding: 22px 0 8px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .logo { font-weight: 800; font-size: 1.5em; letter-spacing: .02em; }
+  .logo span { color: var(--accent); }
+  .size-btn {
+    border: 2px solid var(--line); background: var(--surface); border-radius: 999px;
+    padding: 4px 14px; font-size: .85em; white-space: nowrap;
+  }
+  .hero { padding: 26px 0 10px; }
+  .hero h1 { font-size: 1.9em; line-height: 1.35; margin: 0 0 .4em; }
+  .hero h1 em { font-style: normal; background: linear-gradient(transparent 60%, var(--mark) 60%); }
+  .hero p { margin: 0; color: var(--ink-2); }
+
+  /* ===== カード共通 ===== */
+  .card {
+    background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius);
+    padding: 20px; margin: 18px 0;
+  }
+
+  /* ===== 国会ってなに？ ===== */
+  details.about summary {
+    list-style: none; cursor: pointer; font-weight: 700; font-size: 1.1em;
+    display: flex; align-items: center; gap: 10px;
+  }
+  details.about summary::-webkit-details-marker { display: none; }
+  details.about summary::after { content: "ひらく ▼"; margin-left: auto; font-size: .75em; color: var(--accent); }
+  details.about[open] summary::after { content: "とじる ▲"; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 16px; }
+  .step { background: var(--bg); border-radius: 14px; padding: 16px; }
+  .step b { display: block; font-size: 1.05em; margin-bottom: 4px; }
+  .step .num {
+    display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-weight: 800; font-size: .85em; margin-bottom: 6px;
+  }
+  .flow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; font-size: .9em; }
+  .flow .pill { padding: 2px 10px; border-radius: 999px; }
+  .pill.q { background: var(--q); } .pill.a { background: var(--a); }
+
+  /* ===== 話題えらび ===== */
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 14px; }
+  .filters button {
+    border: 2px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 16px;
+  }
+  .filters button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; }
+  .topic {
+    text-align: left; background: var(--surface); border: 2px solid var(--line); border-radius: 16px;
+    padding: 14px 14px 10px; display: flex; flex-direction: column; gap: 2px; position: relative;
+    transition: transform .12s, box-shadow .12s;
+  }
+  .topic:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(31,42,68,.08); }
+  .topic[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .topic .tag { font-size: .7em; font-weight: 700; }
+  .topic .name { font-size: 1.2em; font-weight: 800; }
+  .topic .cnt { font-size: .78em; color: var(--ink-2); }
+  .topic svg { width: 100%; height: 28px; margin-top: 4px; }
+  .tag.kids { color: var(--kids); } .tag.teens { color: var(--teens); } .tag.young { color: var(--young); }
+
+  /* ===== くわしく見る ===== */
+  #detail { scroll-margin-top: 12px; }
+  .headline { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+  .big-num { font-size: 3.2em; font-weight: 800; line-height: 1; color: var(--accent); }
+  .big-num small { font-size: .35em; color: var(--ink); margin-left: 4px; }
+  .compare { background: var(--accent-soft); border-radius: 12px; padding: 8px 14px; font-weight: 700; }
+  .oneline { background: var(--bg); border-radius: 14px; padding: 14px 16px; margin-top: 14px; }
+  .oneline b { color: var(--accent); }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } .hero h1 { font-size: 1.55em; } }
+  @media (max-width: 480px) {
+    .topics { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .topic { padding: 12px 10px 8px; }
+    .card { padding: 16px; }
+    .chart-box text { font-size: 20px; }
+    .bubble { max-width: 85%; }
+  }
+
+  /* グラフ */
+  .chart-box { position: relative; }
+  .chart-box svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .chart-box .bar { fill: var(--accent); }
+  .chart-box .bar.partial { fill: url(#stripe); }
+  .chart-box .hit { fill: transparent; cursor: pointer; }
+  .chart-box .hit:hover + .bar, .chart-box .bar.on { opacity: .8; }
+  .chart-box text { font-size: 12px; fill: var(--ink-2); font-family: inherit; }
+  .chart-box .grid { stroke: var(--line); stroke-width: 1; }
+  .tip {
+    position: absolute; pointer-events: none; background: var(--ink); color: #fff; border-radius: 10px;
+    padding: 6px 10px; font-size: .8em; white-space: nowrap; transform: translate(-50%, -110%); opacity: 0;
+    transition: opacity .1s;
+  }
+  .tip.show { opacity: 1; }
+  .link-btn { background: none; border: none; color: var(--accent); padding: 0; text-decoration: underline; font-size: .88em; }
+  table.data { border-collapse: collapse; width: 100%; font-size: .88em; margin-top: 8px; }
+  table.data td, table.data th { border-bottom: 1px solid var(--line); padding: 4px 8px; text-align: right; }
+  table.data th:first-child, table.data td:first-child { text-align: left; }
+
+  /* 委員会・話した人 */
+  .rooms { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .rooms li { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; }
+  .rooms .r-name { font-weight: 700; }
+  .rooms .r-desc { grid-column: 1 / -1; font-size: .82em; color: var(--ink-2); }
+  .rooms .r-bar { grid-column: 1 / -1; height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+  .rooms .r-bar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+  .who { display: flex; height: 34px; border-radius: 10px; overflow: hidden; gap: 2px; margin: 8px 0; }
+  .who div { display: grid; place-items: center; font-size: .78em; font-weight: 700; min-width: 0; }
+  .who .q { background: var(--q); } .who .a { background: var(--a); } .who .o { background: #EEE; }
+  .who-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .85em; }
+  .who-legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .who-legend .q::before { background: var(--q); border: 1px solid #b9d3f5; }
+  .who-legend .a::before { background: var(--a); border: 1px solid #f0cf9c; }
+  .who-legend .o::before { background: #EEE; border: 1px solid #ccc; }
+
+  /* チャット風のやりとり */
+  .talk { border-top: 2px dashed var(--line); padding-top: 16px; margin-top: 16px; }
+  .talk:first-of-type { border-top: none; margin-top: 0; padding-top: 0; }
+  .talk-meta { font-size: .8em; color: var(--ink-2); margin-bottom: 10px; }
+  .msg { display: flex; gap: 10px; margin-bottom: 12px; align-items: flex-start; }
+  .msg.a { flex-direction: row-reverse; }
+  .avatar {
+    flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+    font-size: .7em; font-weight: 800; text-align: center; line-height: 1.2;
+  }
+  .msg.q .avatar { background: var(--q); border: 2px solid #b9d3f5; }
+  .msg.a .avatar { background: var(--a); border: 2px solid #f0cf9c; }
+  .bubble { max-width: 80%; border-radius: 16px; padding: 10px 14px; }
+  .msg.q .bubble { background: var(--q); border-top-left-radius: 4px; }
+  .msg.a .bubble { background: var(--a); border-top-right-radius: 4px; }
+  .who-line { font-size: .78em; color: var(--ink-2); margin-bottom: 2px; }
+  .who-line b { color: var(--ink); }
+  mark { background: var(--mark); padding: 0 2px; border-radius: 3px; color: inherit; }
+  .term {
+    background: none; border: none; padding: 0; font: inherit; color: inherit;
+    border-bottom: 2px dotted var(--accent); cursor: help;
+  }
+  .orig { font-size: .78em; }
+  .easy-label {
+    display: inline-block; font-size: .72em; font-weight: 800; color: #fff; background: var(--accent);
+    border-radius: 999px; padding: 0 9px; margin-bottom: 4px;
+  }
+  .easy { font-size: 1.05em; font-weight: 600; }
+  details.raw { margin-top: 8px; border-top: 1px dashed rgba(31,42,68,.18); padding-top: 6px; }
+  details.raw summary { cursor: pointer; font-size: .8em; color: var(--accent); font-weight: 700; }
+  details.raw > div { font-size: .9em; margin-top: 4px; }
+  .ai-note { font-size: .8em; background: var(--bg); border-radius: 10px; padding: 8px 12px; margin: 0 0 14px; }
+  .pop {
+    position: absolute; z-index: 10; max-width: 280px; background: var(--ink); color: #fff;
+    border-radius: 12px; padding: 10px 12px; font-size: .85em; line-height: 1.6; display: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,.2);
+  }
+  .pop b { display: block; color: var(--mark); }
+
+  .primary {
+    background: var(--accent); color: #fff; border: none; border-radius: 999px; padding: 10px 22px; font-weight: 700;
+  }
+  .primary:disabled { opacity: .5; cursor: wait; }
+  .live { margin-top: 12px; }
+
+  /* じてん */
+  .dict { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .dict div { background: var(--bg); border-radius: 12px; padding: 10px 12px; font-size: .88em; }
+  .dict b { display: block; font-size: 1.05em; }
+
+  footer { padding: 24px 0 48px; font-size: .82em; color: var(--ink-2); }
+  .empty { text-align: center; color: var(--ink-2); padding: 30px 0; }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="top">
+    <div class="logo">こっかい<span>ミエル</span></div>
+    <button class="size-btn" id="sizeBtn" aria-pressed="false">文字を大きく</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>国会で、<em>きみに関係ある話</em>は<br>どれくらい話されてる？</h1>
+    <p>気になる話題をえらぶと、国会でどれだけ話されたか、だれがどんなことを言ったかが見られるよ。</p>
+  </section>
+
+  <!-- 国会のしくみ（はじめての人向け） -->
+  <details class="card about" id="about">
+    <summary>はじめての人へ：国会ってなにをしているところ？</summary>
+    <div class="steps">
+      <div class="step"><span class="num">1</span><b>国のルールとお金を決める</b>
+        法律（国のルール）をつくったり、国のお金をなにに使うか（予算）を決めたりする場所だよ。</div>
+      <div class="step"><span class="num">2</span><b>テーマごとの部屋で話し合う</b>
+        「学校のこと」「はたらくこと」など、テーマごとの<b style="display:inline">委員会</b>に分かれて、くわしく話し合うよ。</div>
+      <div class="step"><span class="num">3</span><b>質問して、答える</b>
+        選挙でえらばれた議員が質問して、大臣や役所の人が答える。このやりとりが全部、記録（会議録）に残っているんだ。
+        <div class="flow"><span class="pill q">議員が質問</span>→<span class="pill a">大臣・役所の人が答える</span></div>
+      </div>
+    </div>
+  </details>
+
+  <!-- 話題えらび -->
+  <section class="card">
+    <h2>話題をえらぼう</h2>
+    <div class="filters" role="group" aria-label="年れいでしぼりこむ">
+      <button data-g="all" aria-pressed="true">ぜんぶ</button>
+      <button data-g="kids" aria-pressed="false">小学生から</button>
+      <button data-g="teens" aria-pressed="false">中高生</button>
+      <button data-g="young" aria-pressed="false">大学生・20代</button>
+    </div>
+    <div class="topics" id="topics"></div>
+  </section>
+
+  <!-- くわしく見る -->
+  <section id="detail"></section>
+
+  <!-- むずかしい言葉じてん -->
+  <section class="card">
+    <h2>むずかしい言葉じてん</h2>
+    <p class="muted">やりとりの中の<span class="term" tabindex="-1">点線の言葉</span>をタップしても、意味が出るよ。</p>
+    <div class="dict" id="dict"></div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>データ：国立国会図書館「<a href="https://kokkai.ndl.go.jp/" target="_blank" rel="noopener">国会会議録検索システム</a>」の検索用APIを使って集計しました（<span id="updated"></span>時点）。
+  「回数」は、その言葉が入っている発言の数です。別の意味で使われている発言もふくまれます。</p>
+  <p>発言の文は、元の会議録から一部だけを引用しています。全文は「元の会議録を見る」から確認できます。</p>
+</footer>
+
+<div class="pop" id="pop" role="tooltip"></div>
+
+<script src="data.js"></script>
+<script src="easy.js"></script>
+<script>
+// ===================== データ（話題の説明・言葉じてん・委員会の説明） =====================
+
+// 話題ごとの「ひとことで言うと」（事実として広く知られている内容だけを書く）
+const TOPIC_INFO = {
+  ijime: "学校などでのいじめを、どうふせぐか・起きたらどうするかの話。2013年に「いじめ防止対策推進法」という法律ができたよ。",
+  futoko: "学校に行けない・行かない子どもを、どう支えるかの話。学校のほかに学べる場所をふやすことも話題になっているよ。",
+  kyushoku: "給食の中身や、給食のお金（給食費）の話。給食費を無料にするかどうかも話し合われているよ。",
+  smaho: "スマホの使いすぎ、ネットの安全、学校での使い方などの話。",
+  gakudo: "放課後に子どもをあずかる「学童（放課後児童クラブ）」の話。入りたくても入れない子をどうへらすかが話題だよ。",
+  bukatsu: "先生のいそがしさをへらすため、部活を地域のクラブなどにうつしていく「地域移行」がよく話題になっているよ。",
+  kosoku: "学校のきまり（校則）の話。理由がはっきりしないきまりを見直す動きがあるよ。",
+  nyushi: "大学に入るための試験のしくみの話。共通テストや推薦入試のやり方などが話し合われているよ。",
+  sns: "SNSでの悪口（誹謗中傷）や、ニセの情報、子どもの安全を守る方法などの話。",
+  senkyo: "2016年から18才で投票できるようになったよ。学校で選挙や政治を学ぶ「主権者教育」をどう進めるかの話。",
+  shogakukin: "学校に通うためのお金を、貸したりあげたりするしくみの話。返すのが大変という声も多いよ。",
+  gakuhi: "大学などの授業料の話。値上がりや、授業料を助けるしくみについて話し合われているよ。",
+  shukatsu: "学生が会社に入るための活動（就職活動）の話。スケジュールのルールやインターンシップなど。",
+  chingin: "「1時間にこれより少ない給料ではやとえない」という最低ラインの話。アルバイトの時給にも関係するよ。",
+  ai: "文章や絵をつくるAIの話。便利に使う方法と、ルールづくり（著作権やニセの情報）の両方が話題だよ。",
+};
+
+const GROUP_LABEL = { kids: "小学生から", teens: "中高生", young: "大学生・20代" };
+
+// むずかしい言葉じてん（やりとりの中で見つけたら点線をつける）
+const DICT = {
+  "国会": "法律をつくったり、国のお金の使いみちを決めたりする場所。",
+  "衆議院": "国会にある2つのグループの1つ。議員の任期は4年（解散があればもっと短い）。",
+  "参議院": "国会にある2つのグループの1つ。議員の任期は6年で、3年ごとに半分ずつ選挙をする。",
+  "委員会": "テーマごとに分かれて、くわしく話し合う会議。",
+  "本会議": "議員全員が集まる会議。最後に多数決で決める。",
+  "法案": "法律の案。国会で認められると法律になる。",
+  "予算": "国が1年間に、なにに、いくらお金を使うかの計画。",
+  "質疑": "議員が質問して、大臣や役所の人が答えるやりとり。",
+  "答弁": "質問に対する、大臣や役所の人の答え。",
+  "大臣": "文部科学省などの役所のトップ。",
+  "政府参考人": "大臣のかわりに、くわしいことを答える役所の人。",
+  "会派": "国会の中でいっしょに活動する議員のグループ。政党とほぼ同じ。",
+  "与党": "政府（内閣）をつくっている政党。",
+  "野党": "政府（内閣）に入っていない政党。",
+  "内閣": "総理大臣と大臣たちのチーム。国の仕事を進める。",
+  "閣議決定": "総理大臣と大臣全員の会議で決めること。",
+  "施策": "国などが行う、具体的な取り組み。",
+  "審議": "案について、よく話し合うこと。",
+  "検討": "よく調べて考えること。",
+  "御指摘": "「言われたこと」のていねいな言い方。",
+  "所管": "その役所が担当していること。",
+  "制度": "社会のしくみやルール。",
+  "給付": "お金や物をあげること（返さなくてよい）。",
+  "貸与": "貸すこと（あとで返す）。",
+  "自治体": "都道府県や市町村のこと。",
+  "地方公共団体": "都道府県や市町村のこと。",
+  "附帯決議": "法律を決めるときに「この点に気をつけてね」とつけるお願い。",
+  "文部科学省": "学校・科学・スポーツ・文化を担当する役所。",
+  "厚生労働省": "健康・医療・はたらくことを担当する役所。",
+  "こども家庭庁": "子どもや子育てを担当する役所。2023年にできた。",
+  "財源": "お金をどこから出すか、ということ。",
+  "答申": "専門家の会議が、役所に出す意見のまとめ。",
+  "ガイドライン": "「こうするとよい」というめやす。",
+};
+
+// 委員会の名前 → 子ども向けの説明（名前の一部が合えば使う）
+const ROOMS = [
+  ["こども", "子どもや子育ての部屋"], ["子ども", "子どもや子育ての部屋"],
+  ["文部科学", "学校・科学・スポーツの話をする部屋"], ["文教科学", "学校・科学・スポーツの話をする部屋"],
+  ["予算", "国のお金の使いみちを話す部屋"], ["決算", "お金の使い方をふりかえる部屋"],
+  ["厚生労働", "健康・医療・はたらくことの部屋"], ["内閣", "国全体にかかわることの部屋"],
+  ["総務", "地方・通信・放送などの部屋"], ["法務", "法律や裁判の部屋"],
+  ["経済産業", "会社・産業・エネルギーの部屋"], ["国土交通", "道路・交通・まちづくりの部屋"],
+  ["農林水産", "農業・漁業・食べ物の部屋"], ["環境", "環境を守る話の部屋"],
+  ["外務", "外国との関係の部屋"], ["外交防衛", "外国との関係と国の守りの部屋"], ["安全保障", "国の守りの部屋"],
+  ["財務金融", "税金やお金のしくみの部屋"], ["財政金融", "税金やお金のしくみの部屋"],
+  ["消費者", "買い物などのトラブルの部屋"], ["地方創生", "地方を元気にする話の部屋"], ["地域活性化", "地方を元気にする話の部屋"],
+  ["行政監視", "役所の仕事をチェックする部屋"],
+  ["倫理選挙", "選挙のルールの部屋"], ["政治改革", "政治のルールの部屋"], ["憲法", "憲法について話す部屋"],
+  ["デジタル", "デジタル化の部屋"], ["本会議", "議員全員が集まる会議"],
+];
+function roomDesc(name) {
+  const hit = ROOMS.find(([k]) => name.includes(k));
+  return hit ? hit[1] : "この話題について話し合う会議";
+}
+
+// ===================== ここから画面をつくる処理 =====================
+const DATA = window.KOKKAI_DATA;
+const EASY = window.KOKKAI_EASY || {};
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = n => n.toLocaleString("ja-JP");
+const thisYear = String(new Date(DATA ? DATA.updated : Date.now()).getFullYear());
+let current = null;
+
+// 文字の大きさ（localStorage に保存。個人情報はふくまない）
+const SIZE_KEY = "kokkai_mieru_size_v1";
+function setBig(on) {
+  document.body.classList.toggle("big", on);
+  $("#sizeBtn").setAttribute("aria-pressed", on);
+  $("#sizeBtn").textContent = on ? "文字をふつうに" : "文字を大きく";
+  localStorage.setItem(SIZE_KEY, on ? "1" : "0");
+}
+$("#sizeBtn").onclick = () => setBig(!document.body.classList.contains("big"));
+setBig(localStorage.getItem(SIZE_KEY) === "1");
+
+// 小さな折れ線（話題カードの中）
+function spark(counts) {
+  const vals = DATA.years.map(y => counts[y]);
+  const max = Math.max(...vals, 1), w = 140, h = 28;
+  const pts = vals.map((v, i) => `${(i / (vals.length - 1)) * w},${h - 3 - (v / max) * (h - 6)}`).join(" ");
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+    <polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+}
+
+// いちばん新しい「1年まるごと」の年（今年は途中なので、前の年を使う）
+const lastFullYear = () => DATA.years.filter(y => y !== thisYear).slice(-1)[0];
+
+function renderTopics(group = "all") {
+  const list = DATA.topics.filter(t => group === "all" || t.group === group);
+  const y = lastFullYear();
+  $("#topics").innerHTML = list.map(t => `
+    <button class="topic" data-id="${t.id}" aria-pressed="${current === t.id}">
+      <span class="tag ${t.group}">${GROUP_LABEL[t.group]}</span>
+      <span class="name">${esc(t.label)}</span>
+      <span class="cnt">${y}年：${fmt(t.counts[y])}回</span>
+      ${spark(t.counts)}
+    </button>`).join("");
+  document.querySelectorAll(".topic").forEach(b => b.onclick = () => openTopic(b.dataset.id, true));
+}
+
+document.querySelectorAll(".filters button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".filters button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  renderTopics(b.dataset.g);
+});
+
+// 年ごとの棒グラフ（SVG）。マウスを乗せる・タップすると数字が出る
+function barChart(t) {
+  const years = DATA.years, vals = years.map(y => t.counts[y]);
+  const W = 560, H = 230, L = 44, B = 26, T = 10;
+  const max = niceMax(Math.max(...vals, 1));
+  const bw = (W - L) / years.length;
+  const yPos = v => T + (H - T - B) * (1 - v / max);
+  const ticks = [0, max / 2, max];
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t.label)}が出てきた発言の数（年ごと）">
+    <defs><pattern id="stripe" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="6" height="6" fill="#9DB9F5"/><rect width="3" height="6" fill="var(--accent)"/></pattern></defs>`;
+  ticks.forEach(v => s += `<line class="grid" x1="${L}" x2="${W}" y1="${yPos(v)}" y2="${yPos(v)}"/>
+    <text x="${L - 8}" y="${yPos(v) + 4}" text-anchor="end">${fmt(v)}</text>`);
+  years.forEach((y, i) => {
+    const x = L + i * bw, h = (H - T - B) - (yPos(vals[i]) - T), partial = y === thisYear;
+    const barW = Math.max(bw - 10, 4), bx = x + (bw - barW) / 2;
+    const tip = `${y}年${partial ? `（${DATA.updated.slice(5).replace("-", "/")}まで）` : ""}：${fmt(vals[i])}回`;
+    s += `<rect class="hit" x="${x}" y="${T}" width="${bw}" height="${H - T - B}" data-tip="${tip}" data-x="${x + bw / 2}" data-y="${yPos(vals[i])}"/>`;
+    if (vals[i] > 0) s += `<path class="bar${partial ? " partial" : ""}" d="${roundTop(bx, yPos(vals[i]), barW, h)}"/>`;
+    s += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle">${(i === 0 || i === years.length - 1 || i % 2 === 0) ? `'${y.slice(2)}` : ""}</text>`;
+  });
+  return s + `</svg>`;
+}
+function niceMax(v) { const p = Math.pow(10, Math.floor(Math.log10(v))); return Math.ceil(v / p / 2) * 2 * p || 10; }
+function roundTop(x, y, w, h) {   // 上だけ角を丸めた棒
+  const r = Math.min(4, w / 2, h);
+  return `M${x},${y + h} V${y + r} Q${x},${y} ${x + r},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${y + h} Z`;
+}
+
+// 発言の文に、キーワードのマーカーと「むずかしい言葉」の点線をつける
+function decorate(text, keyword) {
+  const kw = keyword.normalize("NFKC");
+  const terms = Object.keys(DICT).sort((a, b) => b.length - a.length);
+  const re = new RegExp(`(${[kw, ...terms].map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "g");
+  const seen = new Set();
+  return text.split(re).map(part => {
+    if (part === kw) return `<mark>${esc(part)}</mark>`;
+    if (DICT[part] && !seen.has(part)) { seen.add(part); return `<button class="term" data-term="${esc(part)}">${esc(part)}</button>`; }
+    return esc(part);
+  }).join("");
+}
+
+function avatarText(s) {
+  if (s.role === "answer") return /大臣/.test(s.position) ? "大臣" : "役所の<br>人";
+  return "議員";
+}
+function msgHTML(s, keyword) {
+  const sideName = s.role === "answer" ? (s.position || "政府") : (s.group || "議員");
+  const body = (s.cutHead ? "…" : "") + decorate(s.text, keyword) + (s.cutTail ? "…" : "");
+  const easy = EASY[s.url];
+  // やさしい要約があれば先に見せ、元の言葉はたたんでおく
+  const main = easy
+    ? `<span class="easy-label">やさしく言うと</span><div class="easy">${esc(easy)}</div>
+       <details class="raw"><summary>実際の言葉（会議録）を見る</summary><div>${body}</div>
+       <a class="orig" href="${esc(s.url)}" target="_blank" rel="noopener">元の会議録を見る ↗</a></details>`
+    : `<div>${body}</div><a class="orig" href="${esc(s.url)}" target="_blank" rel="noopener">元の会議録を見る ↗</a>`;
+  return `<div class="msg ${s.role === "answer" ? "a" : "q"}">
+    <div class="avatar" aria-hidden="true">${avatarText(s)}</div>
+    <div class="bubble">
+      <div class="who-line"><b>${esc(s.speaker)}</b>さん（${esc(sideName)}）</div>
+      ${main}
+    </div></div>`;
+}
+
+function openTopic(id, scroll) {
+  current = id;
+  const t = DATA.topics.find(x => x.id === id);
+  document.querySelectorAll(".topic").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === id));
+  const y = lastFullYear(), first = DATA.years[0];
+  const now = t.counts[y], before = t.counts[first];
+  let compare;
+  if (before === 0 && now > 0) {
+    const firstNonZero = DATA.years.find(yy => t.counts[yy] > 0);
+    compare = `${firstNonZero}年に初めて登場！`;
+  } else if (before > 0) {
+    const r = now / before;
+    compare = r >= 1.2 ? `${first}年の約${r.toFixed(1)}倍に増えた` : r <= 0.8 ? `${first}年より少なくなった` : `${first}年とだいたい同じ`;
+  } else compare = "まだあまり話されていない話題";
+
+  const roles = t.roles, rq = roles.question || 0, ra = roles.answer || 0, ro = (roles.chair || 0) + (roles.other || 0);
+  const sum = Math.max(rq + ra + ro, 1), pct = v => Math.round(v / sum * 100);
+  const roomMax = Math.max(...t.meetings.map(m => m[1]), 1);
+
+  $("#detail").innerHTML = `
+  <div class="card">
+    <p class="muted" style="margin:0">${GROUP_LABEL[t.group]}の話題</p>
+    <h2>「${esc(t.label)}」の話は、国会でどれくらい？</h2>
+    <div class="headline">
+      <div><div class="muted">${y}年に「${esc(t.keyword)}」が出てきた発言</div>
+        <div class="big-num">${fmt(now)}<small>回</small></div></div>
+      <div class="compare">${compare}</div>
+    </div>
+    <div class="oneline"><b>ひとことで言うと：</b>${esc(TOPIC_INFO[t.id] || "")}</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>年ごとの回数</h3>
+      <div class="chart-box" id="chart">${barChart(t)}<div class="tip" id="tip"></div></div>
+      <p class="muted" style="margin:.4em 0 0">しま模様の棒は今年（まだ途中）。棒にさわると数字が出るよ。
+        <button class="link-btn" id="tableBtn">数字の表で見る</button></p>
+      <div id="tableBox" hidden></div>
+    </div>
+    <div class="card">
+      <h3>どの部屋（委員会）で話してる？</h3>
+      <p class="muted" style="margin-top:-.3em">新しい発言${t.sample}件のうちわけ</p>
+      <ul class="rooms">${t.meetings.map(([name, n]) => `
+        <li><span class="r-name">${esc(name)}</span><span class="muted">${n}件</span>
+          <span class="r-desc">${roomDesc(name)}</span>
+          <span class="r-bar"><i style="width:${n / roomMax * 100}%"></i></span></li>`).join("")}</ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>だれが話してる？</h3>
+    <div class="who" role="img" aria-label="質問した議員${pct(rq)}%、答えた大臣・役所の人${pct(ra)}%、その他${pct(ro)}%">
+      ${rq ? `<div class="q" style="flex:${rq}">${pct(rq)}%</div>` : ""}
+      ${ra ? `<div class="a" style="flex:${ra}">${pct(ra)}%</div>` : ""}
+      ${ro ? `<div class="o" style="flex:${ro}">${pct(ro) >= 8 ? pct(ro) + "%" : ""}</div>` : ""}
+    </div>
+    <div class="who-legend"><span class="q">質問した議員 ${rq}件</span><span class="a">答えた大臣・役所の人 ${ra}件</span><span class="o">司会・その他 ${ro}件</span></div>
+  </div>
+
+  <div class="card">
+    <h3>実際のやりとりを見てみよう</h3>
+    <p class="ai-note">「やさしく言うと」は、AI（Claude）が元の発言を小中学生にもわかる言葉に言いかえたものだよ。細かいところがちがうこともあるので、大事なことは「実際の言葉」で確かめてね。実際の言葉では、<mark>黄色</mark>が話題の言葉、点線の言葉はタップすると意味が出るよ。</p>
+    ${t.pairs.length ? t.pairs.map(p => `
+      <div class="talk">
+        <div class="talk-meta">${esc(p.q.date.replaceAll("-", "/"))}　${esc(p.q.house)}・${esc(p.q.meeting)}</div>
+        ${msgHTML(p.q, t.keyword)}${msgHTML(p.a, t.keyword)}
+      </div>`).join("") : `<p class="empty">質問と答えの組が見つからなかったよ。下のボタンで新しい発言を読んでみよう。</p>`}
+    <div class="live">
+      <button class="primary" id="moreBtn">最新の発言をもっと読む</button>
+      <p class="muted" style="margin:.4em 0 0">※ ここで読みこむ発言には「やさしく言うと」はつかないよ（実際の言葉のまま）。</p>
+      <div id="liveBox"></div>
+    </div>
+  </div>`;
+
+  setupChart();
+  $("#tableBtn").onclick = () => {
+    const box = $("#tableBox");
+    box.hidden = !box.hidden;
+    box.innerHTML = `<table class="data"><tr><th>年</th><th>回数</th></tr>${DATA.years.map(yy => `<tr><td>${yy}年${yy === thisYear ? "（途中）" : ""}</td><td>${fmt(t.counts[yy])}</td></tr>`).join("")}</table>`;
+  };
+  livePage = 1;
+  $("#moreBtn").onclick = () => loadMore(t);
+  if (scroll) $("#detail").scrollIntoView({ behavior: "smooth" });
+}
+
+function setupChart() {
+  const box = $("#chart"), tip = $("#tip"), svg = box.querySelector("svg");
+  const show = el => {
+    const r = svg.getBoundingClientRect(), k = r.width / 560;
+    tip.textContent = el.dataset.tip;
+    tip.style.left = el.dataset.x * k + "px";
+    tip.style.top = el.dataset.y * k + "px";
+    tip.classList.add("show");
+  };
+  box.querySelectorAll(".hit").forEach(h => {
+    h.addEventListener("mouseenter", () => show(h));
+    h.addEventListener("click", () => show(h));
+    h.addEventListener("mouseleave", () => tip.classList.remove("show"));
+  });
+}
+
+// ===================== 最新の発言をその場で API から読む =====================
+// 利用条件にあわせて、1回押したら3秒は次を押せないようにする
+let livePage = 1;
+async function loadMore(t) {
+  const btn = $("#moreBtn");
+  btn.disabled = true; btn.textContent = "読みこみ中…";
+  try {
+    const url = `https://kokkai.ndl.go.jp/api/speech?any=${encodeURIComponent(t.keyword)}&maximumRecords=3&startRecord=${livePage}&recordPacking=json`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(res.status);
+    const d = await res.json();
+    const recs = (d.speechRecord || []).filter(r => r.speaker !== "会議録情報");
+    livePage += 3;
+    $("#liveBox").insertAdjacentHTML("beforeend", recs.map(r => {
+      const s = toSpeech(r, t.keyword);
+      return `<div class="talk"><div class="talk-meta">${esc(r.date.replaceAll("-", "/"))}　${esc(r.nameOfHouse)}・${esc(r.nameOfMeeting)}</div>${msgHTML(s, t.keyword)}</div>`;
+    }).join("") || `<p class="empty">これ以上は見つからなかったよ。</p>`);
+  } catch (e) {
+    $("#liveBox").insertAdjacentHTML("beforeend", `<p class="empty">読みこめなかったよ。少し待ってからもう一度ためしてね。</p>`);
+  }
+  setTimeout(() => { btn.disabled = false; btn.textContent = "最新の発言をもっと読む"; }, 3000);
+}
+
+// API の1件を、画面用の形にする（fetch_data.py と同じ考え方）
+function toSpeech(r, keyword) {
+  const pos = r.speakerPosition || "", head = r.speech.slice(0, 30);
+  let role = "other";
+  if (/委員長|議長|会長/.test(pos) || /^○\S*(委員長|議長|会長)/.test(head)) role = "chair";
+  else if (/大臣|政務官|政府参考人|局長|長官|審議官|部長|理事長|総理/.test(pos) || /政府参考人|国務大臣/.test(head)) role = "answer";
+  else if (r.speakerGroup) role = "question";
+  const body = r.speech.replace(/^○\S+[\s　]+/, "").replace(/[\r\n]+[\s　]*/g, " ").trim().normalize("NFKC");
+  const kw = keyword.normalize("NFKC"), i = body.indexOf(kw);
+  let start = 0, end = Math.min(body.length, 220);
+  if (i >= 0) {
+    start = Math.max(0, i - 110); end = Math.min(body.length, i + kw.length + 110);
+    const s = body.lastIndexOf("。", i); if (s >= start) start = s + 1;
+    const e = body.indexOf("。", i); if (e !== -1 && e < end + 60) end = e + 1;
+  }
+  return { speaker: r.speaker, position: pos, group: r.speakerGroup || "", role, text: body.slice(start, end).trim(),
+    cutHead: start > 0, cutTail: end < body.length, url: r.speechURL };
+}
+
+// ===================== むずかしい言葉のポップアップ =====================
+const pop = $("#pop");
+document.addEventListener("click", e => {
+  const term = e.target.closest(".term[data-term]");
+  if (!term) { pop.style.display = "none"; return; }
+  const w = term.dataset.term, r = term.getBoundingClientRect();
+  pop.innerHTML = `<b>${esc(w)}</b>${esc(DICT[w])}`;
+  pop.style.display = "block";
+  const left = Math.min(window.scrollX + r.left, window.scrollX + document.documentElement.clientWidth - pop.offsetWidth - 10);
+  pop.style.left = Math.max(10, left) + "px";
+  pop.style.top = (window.scrollY + r.bottom + 6) + "px";
+});
+
+$("#dict").innerHTML = Object.entries(DICT).map(([k, v]) => `<div><b>${esc(k)}</b>${esc(v)}</div>`).join("");
+
+// ===================== はじめに =====================
+if (!DATA) {
+  $("#topics").innerHTML = `<p class="empty">data.js が見つかりません。scripts/fetch_data.py を実行してね。</p>`;
+} else {
+  $("#updated").textContent = DATA.updated.replaceAll("-", "/");
+  renderTopics();
+  openTopic(DATA.topics.find(t => t.id === "shogakukin") ? "shogakukin" : DATA.topics[0].id, false);
+}
+</script>
+</body>
+</html>
