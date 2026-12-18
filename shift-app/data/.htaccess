@@ -1,0 +1,8 @@
+# このフォルダにはデータベースと秘密鍵が入る。ブラウザから直接見られないようにする
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order deny,allow
+  Deny from all
+</IfModule>
