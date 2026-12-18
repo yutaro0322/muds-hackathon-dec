@@ -157,22 +157,6 @@ input[type="range"] { width: 100%; accent-color: var(--accent); min-height: 28px
   color: #7a4a00;
 }
 
-/* 表 */
-.table-wrap { overflow-x: auto; margin-top: 8px; }
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-th, td { padding: 6px 6px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
-th { color: var(--muted); font-weight: 600; }
-td input[type="text"] { width: 9em; min-height: 32px; padding: 4px 6px; }
-td input[type="number"] { width: 5em; min-height: 32px; padding: 4px 6px; }
-tr.selected td { background: #f1f5ff; }
-.pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; }
-.pill.ok { background: #e3f4f1; color: #1d6f65; }
-.pill.mid { background: #fff4d6; color: #7a5a00; }
-.pill.ng { background: #fde8ea; color: #9b2335; }
-.bar { display: inline-block; width: 60px; height: 8px; background: #eee; border-radius: 4px; vertical-align: middle; margin-right: 6px; overflow: hidden; }
-.bar > i { display: block; height: 100%; }
-.params td, .params th { white-space: normal; }
-
 /* 観客 */
 .aud-wrap { position: relative; }
 #audCanvas { display: block; width: 100%; border-radius: 10px; background: #fbfaf7; border: 1px solid var(--line); }
@@ -192,31 +176,35 @@ tr.selected td { background: #f1f5ff; }
 .dot.awake { background: var(--awake); }
 .dot.asleep { background: var(--asleep); }
 
-/* 結果 */
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.minpt .row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
-.minpt .row b { white-space: nowrap; font-size: 26px; color: var(--accent); font-variant-numeric: tabular-nums; }
-.minpt .note { font-size: 13px; color: var(--muted); margin-top: 8px; }
-.suggestions { padding-left: 1.4em; margin: 0; }
-.suggestions li { margin-bottom: 10px; }
-.suggestions .gain { color: var(--good); font-weight: 700; }
-.suggestions .btn { margin-left: 6px; }
-#bulkFix { margin-top: 4px; }
-
-/* ゲーム */
-.game-stats { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 10px 0; }
-.fix { font-size: 16px; }
-.fix b { font-size: 26px; font-variant-numeric: tabular-nums; }
-.game-msg { font-weight: 700; }
-.game-msg.clear { color: var(--good); font-size: 20px; }
-.game-msg.over { color: var(--bad); }
-
-/* 補正 */
-.calib-form { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; font-size: 13px; }
-.calib-form label { display: flex; flex-direction: column; gap: 2px; }
-.calib-form input { width: 6.5em; }
-
-.formula li { margin-bottom: 4px; }
+/* 直すところ */
+.col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.card-head h2 { margin-bottom: 4px; }
+.checks { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.item { border: 1px solid var(--line); border-left: 5px solid var(--good); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+.item.ng { border-left-color: #e4572e; }
+.item.ok { padding: 6px 12px; }
+.item.selected { background: #f1f5ff; border-color: var(--accent); }
+.item .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.item .num { display: inline-grid; place-items: center; min-width: 24px; height: 24px; border-radius: 6px; background: #1d2233; color: #fff; font-size: 13px; font-weight: 700; }
+.item .name { font-weight: 700; flex: 1; min-width: 6em; }
+.badge { font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+.badge.ok { background: #e3f4f1; color: #1d6f65; }
+.badge.ng { background: #fde8ea; color: #9b2335; }
+.item .why { margin: 6px 0 0; font-size: 14px; }
+.item .fix { margin: 4px 0 0; font-size: 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.item .fix b { font-size: 20px; color: var(--accent); }
+.item .tip, .item .cvd { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.item .cvd { color: #7a4a00; }
+.item .gain { margin: 4px 0 0; font-size: 14px; color: #1d6f65; }
+.item .gain b { font-size: 17px; }
+.item .gain.zero { color: var(--muted); font-size: 13px; }
+.settings { font-size: 14px; }
+.settings summary { font-weight: 600; color: var(--muted); }
+.aud-wrap { margin-top: 8px; }
+.focus { font-size: 14px; font-weight: 600; color: #9b2335; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.about { text-align: left; max-width: 760px; margin: 8px auto 0; }
+.about ul { padding-left: 1.2em; }
 details { margin: 8px 0; }
 summary { cursor: pointer; font-weight: 700; }
 .foot { text-align: center; font-size: 12px; color: var(--muted); padding: 16px; }
@@ -225,9 +213,17 @@ summary { cursor: pointer; font-weight: 700; }
 @media (pointer: coarse) {
   .btn.small { min-height: 44px; }
 }
+/* パソコンでは、左の列をスクロールしても会場の図が見えたままになるようにする */
+@media (min-width: 961px) {
+  #venueCard { position: sticky; top: 112px; align-self: start; max-height: calc(100vh - 124px); overflow-y: auto; }
+}
 @media (max-width: 960px) {
   .layout { grid-template-columns: 1fr; }
-  .grid2 { grid-template-columns: 1fr; }
+  /* スマホでは 1 スライド → 2 会場 → 3 直すところ の順に並べる */
+  .col { display: contents; }
+  #slideCard { order: 1; }
+  #venueCard { order: 2; }
+  #checkCard { order: 3; }
 }
 @media (max-width: 600px) {
   .top { flex-direction: column; align-items: flex-start; position: static; gap: 8px; }

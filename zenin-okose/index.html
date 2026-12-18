@@ -4,207 +4,127 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>全員起こせ！ — スライドの文字、後ろの席から読める？</title>
-  <meta name="description" content="スライドを1枚入れると、会場の観客のうち何人が文字を読めず寝てしまうかを見せるアプリ。">
-  <link rel="stylesheet" href="style.css?v=9">
+  <meta name="description" content="スライドを1枚入れると、後ろの席の人が文字を読めるかを判定し、読めない文字と直し方を教えるアプリ。">
+  <link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
   <header class="top">
     <div class="brand">
       <h1>全員起こせ！<span class="zz" aria-hidden="true">zzZ</span></h1>
-      <p class="lead">スライドを1枚入れると、会場の観客のうち何人が文字を読めずに寝てしまうかを見せます。画像は外部に送らず、ブラウザの中だけで処理します（OCR を使うときだけ、プログラムを外部から読み込みます）。</p>
+      <p class="lead">後ろの席ほど、スライドの文字は小さく見えます。<b>読めない文字が1つでもある人は寝てしまいます。</b></p>
     </div>
     <div class="scoreboard">
       <div class="big"><span id="awakeNum">–</span><small> / <span id="totalNum">–</span>人が起きている</small></div>
-      <div class="sub" id="expectedText">文字の範囲を指定すると判定が始まります</div>
     </div>
   </header>
 
   <main class="layout">
-    <!-- 1. スライド -->
-    <section class="card" id="slideCard">
-      <h2><span class="step">1</span>スライドと文字の範囲</h2>
-      <div class="toolbar">
-        <label class="btn primary file-btn">画像を選ぶ<input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif" class="sr-only"></label>
-        <button class="btn" id="sampleBtn" type="button">サンプルで試す</button>
-        <button class="btn" id="ocrBtn" type="button">文字を自動検出（OCR）</button>
-        <button class="btn ghost" id="clearBtn" type="button">範囲をすべて消す</button>
-      </div>
-      <div class="opts">
-        <label>スライドの形
-          <select id="slideSize">
-            <option value="16:9">16:9 PowerPoint（幅960pt）</option>
-            <option value="16:9g">16:9 Google スライド（幅720pt）</option>
-            <option value="4:3">4:3（幅720pt）</option>
-          </select>
-        </label>
-        <label>文字の種類
-          <select id="glyph">
-            <option value="jp">日本語（漢字・かな）</option>
-            <option value="en">英字（大文字の高さ）</option>
-          </select>
-        </label>
-        <label>色の見え方
-          <select id="cvdPreview">
-            <option value="none">そのまま</option>
-            <option value="protan">1型（P型）の近似</option>
-            <option value="deutan">2型（D型）の近似</option>
-            <option value="tritan">3型（T型）の近似</option>
-          </select>
-        </label>
-        <label class="check"><input type="checkbox" id="heatmap" checked> 読める度ヒートマップ</label>
-        <label class="check"><input type="checkbox" id="drawMode" checked> ドラッグで囲む（オフにするとスライドの上でスクロールできる）</label>
-      </div>
-      <div class="slide-wrap">
-        <canvas id="slideCanvas" aria-label="スライドと文字の範囲"></canvas>
-        <div class="empty" id="slideEmpty">「画像を選ぶ」か「サンプルで試す」を押してください</div>
-      </div>
-      <p class="hint">文字の1行を、<b>文字の上端から下端まで</b>ドラッグで囲みます（行間は含めない）。囲んだ高さから文字の大きさ（pt）を推定します。囲んだ範囲は、動かさずに押すと選べます。</p>
-      <p id="ocrStatus" class="status" aria-live="polite"></p>
-      <p id="overflowWarn" class="warn" hidden></p>
-      <div class="table-wrap">
-        <table id="regionTable">
-          <thead>
-            <tr><th>#</th><th>名前</th><th>元のpt</th><th>修正後pt</th><th>コントラスト</th><th>読める人</th><th></th></tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-      <div id="cvdWarnings"></div>
-    </section>
+    <!-- 左：スライドと直すところ -->
+    <div class="col">
+      <section class="card" id="slideCard">
+        <h2><span class="step">1</span>スライド</h2>
+        <div class="toolbar">
+          <label class="btn primary file-btn">画像を選ぶ<input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif" class="sr-only"></label>
+          <button class="btn" id="sampleBtn" type="button">サンプル</button>
+          <button class="btn" id="ocrBtn" type="button">文字を自動で探す</button>
+          <button class="btn ghost" id="clearBtn" type="button">枠をすべて消す</button>
+        </div>
+        <div class="slide-wrap">
+          <canvas id="slideCanvas" aria-label="スライドと文字の枠"></canvas>
+          <div class="empty" id="slideEmpty">「画像を選ぶ」か「サンプル」を押してください</div>
+        </div>
+        <p class="hint">文字の1行を、上端から下端までドラッグで囲みます。</p>
+        <p id="status" class="status" aria-live="polite"></p>
+        <p id="overflowWarn" class="warn" hidden></p>
+        <details class="settings">
+          <summary>スライドの設定</summary>
+          <div class="opts">
+            <label>スライドの形
+              <select id="slideSize">
+                <option value="16:9">16:9 PowerPoint</option>
+                <option value="16:9g">16:9 Google スライド</option>
+                <option value="4:3">4:3</option>
+              </select>
+            </label>
+            <label>文字の種類
+              <select id="glyph">
+                <option value="jp">日本語</option>
+                <option value="en">英字</option>
+              </select>
+            </label>
+            <label>色の見え方
+              <select id="cvdPreview">
+                <option value="none">そのまま</option>
+                <option value="protan">1型（P型）の近似</option>
+                <option value="deutan">2型（D型）の近似</option>
+                <option value="tritan">3型（T型）の近似</option>
+              </select>
+            </label>
+            <label class="check"><input type="checkbox" id="drawMode" checked> ドラッグで囲む（オフにするとスマホでスクロールできる）</label>
+          </div>
+        </details>
+      </section>
 
-    <!-- 2・3. 会場と観客 -->
+      <section class="card" id="checkCard">
+        <div class="card-head">
+          <h2><span class="step">3</span>直すところ</h2>
+          <button class="btn small ghost" id="resetBtn" type="button" hidden>大きさを元に戻す</button>
+        </div>
+        <p class="small" id="checkLead"></p>
+        <ul id="checks" class="checks"></ul>
+      </section>
+    </div>
+
+    <!-- 右：会場と観客 -->
     <section class="card" id="venueCard">
       <h2><span class="step">2</span>会場</h2>
-      <div class="preset" role="group" aria-label="会場のプリセット">
+      <div class="preset" role="group" aria-label="会場">
         <button class="btn seg" type="button" data-venue="seminar">ゼミ室<small>20人</small></button>
         <button class="btn seg" type="button" data-venue="lecture">講義室<small>100人</small></button>
         <button class="btn seg" type="button" data-venue="hall">大ホール<small>1000人</small></button>
       </div>
-      <div class="controls">
-        <label>観客のタイプ <select id="audience"></select></label>
-        <label class="slider">
-          <span>スクリーンの横幅（スライドが映っている幅） <output id="screenOut"></output></span>
-          <input type="range" id="screenW" min="0.5" max="12" step="0.1">
-        </label>
-        <label class="slider">
-          <span>いちばん後ろの席までの距離 <output id="depthOut"></output></span>
-          <input type="range" id="depth" min="3" max="60" step="0.5">
-        </label>
-        <label class="check"><input type="checkbox" id="useContrast" checked> コントラストが低い文字は判定を厳しくする</label>
-      </div>
-
-      <h2><span class="step">3</span>観客の反応</h2>
+      <details class="settings">
+        <summary>会場の設定</summary>
+        <div class="controls">
+          <label>観客 <select id="audience"></select></label>
+          <label class="slider">
+            <span>スクリーンの横幅 <output id="screenOut"></output></span>
+            <input type="range" id="screenW" min="0.5" max="12" step="0.1">
+          </label>
+          <label class="slider">
+            <span>いちばん後ろの席まで <output id="depthOut"></output></span>
+            <input type="range" id="depth" min="3" max="60" step="0.5">
+          </label>
+          <label class="check"><input type="checkbox" id="useContrast" checked> 色が薄い文字は読みにくくする</label>
+        </div>
+      </details>
       <div class="aud-wrap">
         <canvas id="audCanvas" aria-label="会場の観客。起きている人は色つき、寝ている人は灰色"></canvas>
         <div id="tooltip" class="tooltip" hidden></div>
       </div>
-      <p class="legend"><span class="dot awake"></span>読めて起きている <span class="dot asleep"></span>読めずに寝ている　観客にカーソルを合わせる（スマホはタップ）と、その席の距離と視力が出ます。</p>
-    </section>
-
-    <!-- 4. 結果と提案 -->
-    <section class="card wide" id="resultCard">
-      <h2><span class="step">4</span>結果と改善案</h2>
-      <div class="grid2">
-        <div>
-          <h3>この会場に必要な文字の大きさ</h3>
-          <div id="minPt" class="minpt"></div>
-        </div>
-        <div>
-          <h3>直す順番の提案</h3>
-          <ol id="suggestions" class="suggestions"></ol>
-          <button class="btn" id="bulkFix" type="button" hidden></button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. ゲーム -->
-    <section class="card" id="gameCard">
-      <h2><span class="step">5</span>全員起こせ！チャレンジ</h2>
-      <p>3回以内の修正で全員を起こせばクリア。表の「修正後pt」を変える、提案の「この修正をする」を押す、「まとめて直す」を押す（本文の文字サイズを一括で変えるイメージ）と、それぞれ1回と数えます。会場や観客などの条件を変えると、回数はリセットされます。</p>
-      <div class="game-stats">
-        <div class="fix">修正回数 <b id="fixCount">0</b> / 3</div>
-        <div id="gameMsg" class="game-msg"></div>
-      </div>
-      <div class="toolbar">
-        <button class="btn" id="resetBtn" type="button">文字サイズを元に戻す</button>
-        <button class="btn" id="beforeBtn" type="button">今の状態を Before として記録</button>
-        <button class="btn primary" id="reportBtn" type="button">Before/After 画像を保存</button>
-      </div>
-      <p id="beforeInfo" class="small"></p>
-    </section>
-
-    <!-- 6. 実測キャリブレーション -->
-    <section class="card" id="calibCard">
-      <h2><span class="step">6</span>実測で判定の基準を補正する</h2>
-      <p>チームのメンバーが教室で席を変えて実際に読んだ結果を入れると、「読める」の基準（今は <b id="baseNow">15</b> 分角）を実測に合うように調整します。</p>
-      <div class="calib-form">
-        <label>文字 <select id="mRegion"></select></label>
-        <label>距離(m) <input type="number" id="mDist" min="0.5" max="100" step="0.5" value="10"></label>
-        <label>読んだ人の視力 <input type="number" id="mAcuity" min="0.1" max="2.0" step="0.1" value="1.0"></label>
-        <label>スクリーン幅(m) <input type="number" id="mScreen" min="0.3" max="20" step="0.1" value="3"></label>
-        <label>結果
-          <select id="mResult"><option value="1">読めた</option><option value="0">読めなかった</option></select>
-        </label>
-        <button class="btn" id="mAdd" type="button">追加</button>
-      </div>
-      <div class="table-wrap">
-        <table id="mTable">
-          <thead><tr><th>文字</th><th>距離</th><th>視力</th><th>スクリーン幅</th><th>結果</th><th>アプリの判定</th><th></th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-      <div class="toolbar">
-        <button class="btn primary" id="calibBtn" type="button">基準を補正する</button>
-        <button class="btn" id="calibReset" type="button">15分角に戻す</button>
-        <button class="btn ghost" id="calibDemo" type="button">架空のデモ用データを入れる</button>
-      </div>
-      <p id="calibResult" class="small" aria-live="polite"></p>
-    </section>
-
-    <!-- 仕組みと限界 -->
-    <section class="card wide" id="aboutCard">
-      <h2>判定の仕組みと限界</h2>
-      <details open>
-        <summary>計算のしかた</summary>
-        <ol class="formula">
-          <li><b>画面上の文字の高さ</b> h ＝ フォントpt × 文字の高さの比（日本語0.9／英字0.7、推測値）÷ スライドの横幅pt（16:9なら960）× スクリーンの横幅</li>
-          <li><b>視角</b>（文字が目に映る大きさ）θ ≒ 3438 × h ÷ 観客までの距離　［分角］</li>
-          <li><b>読める条件</b>：視力 V × θ ≧ 基準（15分角）× コントラスト係数</li>
-        </ol>
-        <p>15分角の根拠：視力1.0は「1分角の切れ目が見える」こと（視力の定義）。視力表の文字全体はその約5倍の5分角で、読みやすさの余裕を3倍とって15分角にしています（3倍は仮定。実測で補正できます）。</p>
-        <p>観客の視力は「log10(視力)が正規分布に従う」と仮定し、タイプごとに中央値とばらつきを置いています。1人ずつに分布の分位点から視力を割り当て、席の並びは固定した乱数で混ぜています。そのため結果は毎回同じです。人数が多い会場では「起きている人数」と確率から計算した「期待値」がほぼ一致しますが、ゼミ室のように人数が少ないと数人ずれることがあります。</p>
-        <p>スクリーンの横幅は「スライドが映っている部分の幅」です。4:3 のスライドを 16:9 のスクリーンに映して左右に黒い帯が出る場合は、帯を除いた幅を入れてください。pt の基準はアプリによって違い、16:9 の横幅は PowerPoint が960pt、Google スライドが720pt です。</p>
-        <div class="table-wrap">
-          <table class="params" id="audParams"><thead><tr><th>観客のタイプ</th><th>視力の中央値</th><th>ばらつき（log10の標準偏差）</th><th>視力1.0未満の割合</th></tr></thead><tbody></tbody></table>
-        </div>
-        <p>コントラスト比は WCAG 2 の定義で計算し、範囲内の色を k-means法で「文字」と「背景」の2色に分けて求めます。コントラストによる係数（7 ÷ コントラスト比）<sup>0.35</sup> は仮定です。色覚の近似は Machado ほか（2009）の行列を使っています。実際の見え方は人によって違うため、参考として扱ってください。</p>
-      </details>
-      <details>
-        <summary>限界（このアプリが分からないこと）</summary>
-        <ul>
-          <li>基準の15分角や、視力の分布は仮定です。個人の見え方を予測するものではありません。</li>
-          <li>教室の明るさ、プロジェクターの性能、斜めの席からの見え方（画面がつぶれて見えること）は反映していません。距離はスクリーン中央までの水平距離です。</li>
-          <li>「寝る」は文字が読めないことのたとえで、実際の理解度や興味を測るものではありません。</li>
-          <li>手で囲んだ範囲の高さから文字の大きさを推定するので、囲み方で結果が変わります。</li>
-        </ul>
-      </details>
-      <details>
-        <summary>出典・ライセンス</summary>
-        <ul>
-          <li>このアプリのコード：MIT License（自由に使用・改変・再配布できます。著作権表示とライセンス文を残してください。無保証です）</li>
-          <li>文部科学省「令和5年度 学校保健統計（学校保健統計調査の結果）確定値の公表について」（2024年11月27日）：高等学校で裸眼視力1.0未満の者が7割近く。 <a href="https://www.mext.go.jp/content/20241127-mxt_chousa02-000038854_1.pdf" target="_blank" rel="noopener">PDF</a></li>
-          <li>W3C「Web Content Accessibility Guidelines (WCAG) 2.1」コントラスト比の定義 <a href="https://www.w3.org/TR/WCAG21/#dfn-contrast-ratio" target="_blank" rel="noopener">リンク</a></li>
-          <li>G. M. Machado, M. M. Oliveira, L. A. F. Fernandes (2009) "A Physiologically-based Model for Simulation of Color Vision Deficiency", IEEE TVCG 15(6). doi:10.1109/TVCG.2009.113</li>
-          <li>OCR：<a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener">Tesseract.js</a> 5.1.1（Apache License 2.0）。ボタンを押したときだけ、外部のサーバー（jsDelivr など）からプログラムと言語データ（数MB）を読み込みます。画像そのものは送信しませんが、通信先からは接続元の IP アドレスなどが見えます。</li>
-        </ul>
-      </details>
+      <p class="legend" id="legend"><span class="dot awake"></span>起きている <span class="dot asleep"></span>寝ている　人を押すと、その人が読めない文字が分かります。</p>
+      <p class="focus" id="focusNote" hidden></p>
     </section>
   </main>
 
   <p id="announce" class="sr-only" aria-live="polite"></p>
-  <footer class="foot">全員起こせ！（ハッカソン試作）— 判定は仮定に基づく推定です。</footer>
+  <footer class="foot">
+    <details>
+      <summary>判定の根拠と出典</summary>
+      <div class="about">
+        <p>観客1人ずつに視力を割り当て、席からスクリーンまでの距離と、画面に映った文字の高さから「読めるか」を判定しています。読めるとする基準や視力の分布は仮定で、個人の見え方を予測するものではありません。教室の明るさや斜めの席からの見え方は考えていません。</p>
+        <ul>
+          <li>文部科学省「令和5年度 学校保健統計 確定値の公表について」（2024年11月27日）：高等学校で裸眼視力1.0未満の者が7割近く <a href="https://www.mext.go.jp/content/20241127-mxt_chousa02-000038854_1.pdf" target="_blank" rel="noopener">PDF</a></li>
+          <li>W3C「WCAG 2.1」コントラスト比の定義 <a href="https://www.w3.org/TR/WCAG21/#dfn-contrast-ratio" target="_blank" rel="noopener">リンク</a></li>
+          <li>Machado, Oliveira, Fernandes (2009) 色覚の近似 doi:10.1109/TVCG.2009.113</li>
+          <li>文字の自動検出：<a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener">Tesseract.js</a> 5.1.1（Apache License 2.0）。ボタンを押したときだけ外部（jsDelivr など）からプログラムを読み込みます。画像は送信しませんが、通信先には IP アドレスなどが見えます。</li>
+          <li>このアプリのコード：MIT License</li>
+        </ul>
+      </div>
+    </details>
+  </footer>
 
-  <script src="model.js?v=9"></script>
-  <script src="app.js?v=9"></script>
+  <script src="model.js?v=15"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>
